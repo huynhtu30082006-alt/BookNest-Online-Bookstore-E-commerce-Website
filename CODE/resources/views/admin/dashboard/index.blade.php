@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+@include('partials.admin-nav')
 <div class="container-fluid px-4">
     <h1 class="mt-4">Dashboard & Sales Report</h1>
     <ol class="breadcrumb mb-4">

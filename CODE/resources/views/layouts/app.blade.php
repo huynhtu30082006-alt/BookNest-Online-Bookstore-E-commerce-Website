@@ -43,6 +43,10 @@
                         <span class="header-action-label">{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
+                        @if (auth()->user()->isAdmin())
+                            <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}">Admin dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                        @endif
                         <li><a class="dropdown-item" href="{{ route('profile.edit') }}">My account</a></li>
                         <li><a class="dropdown-item" href="{{ route('orders.index') }}">My orders</a></li>
                         <li><hr class="dropdown-divider"></li>

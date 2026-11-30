@@ -25,7 +25,12 @@ class LoginController extends Controller
                 ->withErrors(['email' => 'The email or password is incorrect.']);
         }
 
-        $request->session()->regenerate(); // keeps the guest cart, prevents session fixation
+        $request->session()->regenerate();
+
+        if (Auth::user()->isAdmin()) 
+        {
+            return redirect()->intended(route('admin.dashboard'));
+        }
 
         return redirect()->intended(route('home'))
             ->with('success', 'You are logged in. Member prices are now applied to your cart.');
