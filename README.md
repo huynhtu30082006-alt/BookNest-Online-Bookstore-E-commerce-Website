@@ -20,7 +20,9 @@ The cart and checkout always show the guest/member price, discount, delivery fee
 4. [Automated tests](#4-automated-tests)
 5. [Project structure](#5-project-structure)
 6. [Customer flow](#6-customer-flow)
-7. [Git workflow and project coordination](#7-git-workflow-and-project-coordination)
+7. [Administrator area and database](#7-administrator-area-and-database)
+8. [Storefront UI, product browsing and AJAX](#8-storefront-ui-product-browsing-and-ajax)
+9. [Git workflow and project coordination](#9-git-workflow-and-project-coordination)
 
 ---
 
@@ -94,7 +96,7 @@ DB_DATABASE=booknest
 DB_USERNAME=postgres
 DB_PASSWORD=your_password
 ```
-`.env` holds your personal passwords and is **never committed** (see [section 7](#7-git-workflow-and-project-coordination)).
+`.env` holds your personal passwords and is **never committed** (see [section 9](#9-git-workflow-and-project-coordination)).
 Sessions are stored in the database (`SESSION_DRIVER=database`), so run the migrations before opening the site.
 
 Optional setting: `BOOKNEST_DELIVERY_FEE` (VND, default `30000`) changes the delivery fee.
@@ -161,7 +163,7 @@ BookNest/
 ├── CODE/                       Laravel application
 │   ├── app/
 │   │   ├── Http/Controllers/   Auth/RegisterController, Auth/LoginController, ProfileController, CartController,
-│   │   │                       CouponController, CheckoutController, OrderController, HomeController (temporary)
+│   │   │                       CouponController, CheckoutController, OrderController, HomeController (storefront)
 │   │   ├── Http/Requests/      CheckoutRequest (checkout form validation)
 │   │   ├── Services/           CartService, PricingService, CouponService, OrderService, PaymentService
 │   │   ├── Models/             User, Category, Product, Coupon, Order, OrderItem
@@ -200,8 +202,7 @@ coupon validation · delivery fee · simulated payment · order confirmation · 
 Also included: cancelling a Pending order (members and guests) and members-only coupons.
 
 Not part of this scope (owned by teammates): product browsing pages (home, categories, search, product detail),
-responsive UI design, and the whole administrator area. `HomeController` + `resources/views/shop/home.blade.php`
-are only a **temporary** product list so "Add to cart" can be tried; the real product pages replace them.
+responsive UI design, and the whole administrator area (see [section 8](#8-storefront-ui-product-browsing-and-ajax) for the storefront).
 
 ### 6.1 How it works
 
@@ -247,7 +248,7 @@ Key rules:
 
 | Method & URL | Access | Purpose |
 |---|---|---|
-| `GET /` | everyone | Temporary product list (placeholder for the product pages) |
+| `GET /` | everyone | Home page: product list with search, category filter, sorting and pagination (see section 8) |
 | `GET/POST /register` | guest | Register a member account |
 | `GET/POST /login` (10/min), `POST /logout` | guest / member | Log in, log out |
 | `GET/PUT /profile` | member | Name, email, phone, delivery address |
@@ -281,8 +282,7 @@ warn about this). Prices are whole VND amounts. Laravel's `sessions` table store
   If you already have your own migrations for the same tables, keep one version only. The admin area changes
   `orders.status` / `payment_status`; the customer pages already display them. When an administrator cancels an order,
   the admin code must also return the books to stock (customer cancellation in `OrderService::cancel()` already does).
-- **UI owner:** replace `HomeController` and `shop/home.blade.php`. `layouts/app.blade.php` and `public/css/booknest.css`
-  are a basic shared layout; keep `@yield('content')`, the flash partial and the cart badge when restyling.
+- **UI owner:** the real storefront pages (`HomeController`, `shop/home.blade.php`, `shop/show.blade.php`) are done – see [section 8](#8-storefront-ui-product-browsing-and-ajax). When restyling `layouts/app.blade.php` and `public/css/booknest.css`, keep `@yield('content')`, the flash partial and the cart badge.
   On product cards / the detail page use `@include('partials.add-to-cart', ['product' => $product])`.
 
 ### 6.5 Known limitations
@@ -371,14 +371,120 @@ Key rules (integrated from `feature/dashboard-report`, `feature/customer-managem
 ### 7.5 Known limitations
 - Sales analytics currently aggregate monthly totals from `orders` in SQL tables without external charting libraries or PDF/Excel export buttons.
 - Product deletion is blocked by database `restrict` constraints once a book appears in `order_items`; administrators deactivate (`inactive`) discontinued titles instead.
+
 ---
 
-## 8. Git workflow and project coordination
+## 8. Storefront UI, product browsing and AJAX
+
+**Responsible member:** Tran Van Linh
+
+**Scope:** home page · product browsing (category filter, search, sorting, pagination) · product detail page ·
+shared storefront layout and visual design · responsive UI · UI prototype / main screens · front-end AJAX interactions (`public/js/booknest.js`).
+
+Also included: guest/member price display with the member discount badge, stock status labels, empty-search state,
+toast messages for asynchronous actions and the quantity stepper on the product detail page.
+
+Not part of this scope (owned by teammates): the cart, coupon, checkout and order business rules and the JSON they return
+(customer flow, Huynh Thanh Tu), and the administrator area and database (Truong Ho Anh Thu).
+The administrator views reuse the shared layout and Bootstrap styles described here.
+
+### 8.1 How it works
+
+```
+Header search (every page) ─┐
+                            ▼
+Home page  GET /?search=&category=&sort=&page=  ──▶ HomeController::index()
+   ├─ Hero banner + category / sort filter panel          │  Product::active() + category + title/author search
+   ├─ Featured books grid (8 per page, cards)              │  sort · paginate(8)->withQueryString()
+   └─ Pagination ("Showing 1–8 of 12 books")               ▼
+                                                    shop/home.blade.php
+            │ click a book
+            ▼
+Product page  GET /books/{product}  ──▶ HomeController::show()  (404 if the book is not active)
+   ├─ Cover, category, author, stock status, guest + member price, discount badge
+   ├─ Quantity stepper · Add to cart · Buy now
+   └─ Book details and description
+            │ Add to cart / Buy now (fetch, no reload)
+            ▼
+booknest.js ──POST /cart/add/{product}──▶ CartController ──▶ JSON { message, count, summary }
+   └─ updates the cart badge (#cart-count) and shows a toast;  "Buy now" then goes to checkout
+```
+
+Key rules:
+
+| Topic | Rule |
+|---|---|
+| Home page | A hero banner, a filter panel (category and sort) and a "Featured books" grid. The grid shows **active** books only, 8 per page, with the total number of books and a "Showing x–y of z books" line under the pagination. |
+| Product cards | Each card shows the cover, category, title, author, **member price** (with a `-xx%` badge when it is lower than the guest price), **guest price**, an *In stock / Out of stock* label and an *Add to cart* button. An out-of-stock book shows a disabled button. |
+| Book covers | If `products.image_url` is set the image is shown; otherwise a generated cover (title + author on a styled background) is used, so every card has a cover. |
+| Category filter | The dropdown lists active categories and filters by the category `slug` (`?category=literature`). |
+| Search | The search box in the header (every page) searches the title **or** the author (`?search=`). The keyword is kept when the category or sort is changed. |
+| Sorting | `Newest` (default), `Price: low to high`, `Price: high to low` (both by guest price) and `Title: A–Z` (`?sort=newest|price_asc|price_desc|name_asc`). |
+| Pagination | 8 books per page with Bootstrap 5 pagination links; `search`, `category` and `sort` are kept on every page link (`withQueryString()`). |
+| Empty result | When nothing matches, a "No matching books found" message with a *View all books* button is shown instead of an empty grid. |
+| Product detail | `GET /books/{product}`: breadcrumb, large cover, title, author, category, stock status, both prices with the discount badge, and a "Book details" section with the description. Inactive books return **404**. |
+| Quantity and buying | A − / + stepper sets the quantity from 1 up to `min(stock, 20)` (the per-item limit in `config/booknest.php`). *Add to cart* keeps the visitor on the page; *Buy now* adds the book and then opens the checkout. When the book is out of stock both buttons are disabled. |
+| Price display | The UI only **shows** both prices. The price that is actually charged is always calculated on the server (`Product::priceFor($user)`, member price for a logged-in user), never taken from the page. |
+| Shared layout | `layouts/app.blade.php`: offer bar, header (logo, search form, cart link with live item count, account menu or *Log in / Register*), main content area with flash messages, footer, and a `#toast-area` for AJAX messages. A logged-in administrator also sees an *Admin dashboard* link in the account menu. |
+| Visual design | Bootstrap 5.3.3 (CDN) plus `public/css/booknest.css`, which defines the theme through CSS variables (`--bn-*`: red primary colour, light grey background) and the fonts *Be Vietnam Pro* (body) and *Lora* (headings). |
+| Responsive UI | Mobile-first Bootstrap grid: book cards use 2 columns on phones, 3 on tablets (`md`) and 4 on desktop (`xl`); filter controls stack on small screens; on screens below 992 px the header search moves to its own row, and below 576 px spacing and header actions are compacted. |
+| AJAX | `public/js/booknest.js` uses `fetch` with the CSRF token and `Accept: application/json`. It handles **add to cart / buy now** (home and detail pages), **change quantity**, **remove item** and **apply / remove coupon**. After each request it updates the navbar badge and the price elements of the cart page without reloading, and shows a success or error toast. |
+| Feedback and safety | The submit buttons are disabled while a request is running (prevents double clicks); errors from the server are shown as red toasts (or under the coupon field); the checkout button changes to "Placing order…" after the first click. |
+| No-JavaScript fallback | Every AJAX form is a normal HTML form, so add to cart, quantity change, remove and coupon still work with a full page reload when JavaScript is off. |
+
+### 8.2 Routes
+
+| Method & URL | Access | Purpose |
+|---|---|---|
+| `GET /` (`?search=&category=&sort=&page=`) | everyone | Home page, search, category filter, sorting and pagination |
+| `GET /books/{product}` | everyone | Product detail page (active books only) |
+| `POST /cart/add/{product}` | everyone | Add to cart / Buy now – called through `fetch` from the cards and the detail page (JSON response) |
+
+The other AJAX routes used by `booknest.js` (`PATCH/DELETE /cart/items/{product}`, `POST/DELETE /cart/coupon`) are listed in [section 6.2](#62-routes).
+
+### 8.3 Files
+
+| Area | Files |
+|---|---|
+| Controller and model | `app/Http/Controllers/HomeController.php` (`index`, `show`), `app/Models/Product.php` (`scopeActive`, `isPurchasable`, `priceFor`), `app/Support/Money.php` (VND format) |
+| Views | `resources/views/layouts/app.blade.php`, `resources/views/shop/home.blade.php`, `resources/views/shop/show.blade.php`, `resources/views/partials/add-to-cart.blade.php`, `partials/flash.blade.php` |
+| Styles | `public/css/booknest.css` (theme variables, header, hero, book cards, product detail, pagination, responsive rules) |
+| Scripts | `public/js/booknest.js` (AJAX helper, toasts, cart badge, cart and coupon updates); a small quantity-stepper script is pushed from `shop/show.blade.php` through `@stack('scripts')` |
+| Design material | User-flow diagram *UF01 – Browse Books* and the screenshots of the main screens (Checkpoint 02 package `02_Requirements_and_Design/User_Flow/` and `04_UI/`); the screens are also included in the final report |
+
+### 8.4 Tests
+
+The storefront is covered in `tests/Feature/CustomerFlowTest.php` (run with `php artisan test --filter=test_storefront`):
+
+| Test | What is verified |
+|---|---|
+| `test_storefront_searches_filters_and_sorts_books` | Search + category filter + price sort together: only matching books are shown, in the right order, with both prices visible |
+| `test_storefront_product_detail_is_available_for_active_books_only` | The detail page shows the book and both prices; *Buy now* adds the book and redirects to checkout; an inactive book returns 404 |
+| `test_storefront_paginates_eight_books_and_preserves_filters` | 8 books per page, the "Showing x–y of z books" text, and `search`, `category`, `sort` kept on the pagination links |
+| AJAX responses (in the Cart area of the same file) | The cart endpoints return JSON for `fetch` requests and the page-visit fallback still redirects |
+
+Responsive behaviour and the AJAX interactions are checked manually in the browser (device toolbar at phone, tablet and desktop widths) and are part of `TEST_CASES.xlsx`.
+
+### 8.5 Integration notes for teammates
+- **Customer flow owner:** `booknest.js` expects the cart and coupon endpoints to return JSON with `message` and the price summary (`count`, `subtotal`, `discount`, `delivery_fee`, `total`, `lines`, `coupon_code`). If you change these keys, update `applySummary()` in `booknest.js`.
+- **Database / admin owner:** the storefront reads `products.image_url`, `guest_price`, `member_price`, `stock`, `status` and `categories.slug`, `is_active`. Keep these column names. Product images saved by the admin form appear on the cards automatically.
+- **Adding a new page:** extend `layouts.app`, put page scripts in `@push('scripts')`, and use `@include('partials.add-to-cart', ['product' => $product])` for an add-to-cart button.
+
+### 8.6 Known limitations
+- Book covers are generated placeholders until real cover images are added (`image_url`) – planned for Checkpoint 03.
+- Asynchronous actions disable their buttons while loading but do not yet show a spinner / loading indicator.
+- Administrator pages still use a simpler style than the storefront; harmonising them is planned for Checkpoint 03.
+- Prices are sorted by the guest price; member prices are only displayed.
+- The best-selling and "new arrivals" shelves are not implemented (optional Advanced Feature).
+
+---
+
+## 9. Git workflow and project coordination
 
 **Repository:** <https://github.com/huynhtu30082006-alt/BookNest-Online-Bookstore-E-commerce-Website> ·
 **Git coordinator:** Huynh Thanh Tu
 
-### 8.1 Branches and commits
+### 9.1 Branches and commits
 - `main` always contains code that installs and runs (`php artisan migrate:fresh --seed` and `php artisan test` succeed).
 - Work happens on a short-lived branch per task, named `feature/<area>-<short-name>` (for example
   `feature/customer-cart`, `feature/admin-orders`, `feature/ui-product-detail`) or `fix/<short-name>`.
@@ -387,7 +493,7 @@ Key rules (integrated from `feature/dashboard-report`, `feature/customer-managem
 - Open a pull request into `main`; at least one other member reviews it, and the author runs `php artisan test` first.
 - Update your branch from `main` (`git pull origin main`) before merging, and never force-push to `main`.
 
-### 8.2 Who owns what
+### 9.2 Who owns what
 | Area | Owner | Main files |
 |---|---|---|
 | Customer flow and business logic | Huynh Thanh Tu | `app/Services`, `app/Http/Controllers` (auth, profile, cart, coupon, checkout, orders), `resources/views` (auth, profile, cart, checkout, orders), `tests/` |
@@ -397,7 +503,7 @@ Key rules (integrated from `feature/dashboard-report`, `feature/customer-managem
 Shared files (`routes/web.php`, `resources/views/layouts/app.blade.php`, migrations) are changed through a pull request
 so that the other members see the change.
 
-### 8.3 What must never be committed
+### 9.3 What must never be committed
 - `CODE/.env` (personal passwords) – commit only `.env.example` with empty `APP_KEY` and `DB_PASSWORD`.
 - `CODE/vendor/` and `CODE/node_modules/` – restored with `composer install`.
 - Editor history such as the VS Code Local History folder `.history/` and IDE folders (`.idea/`, `.vscode/`).
@@ -407,7 +513,7 @@ so that the other members see the change.
 next to `CODE/` (for example `.history/`) are ignored too. The test `test_repo_git_does_not_track_secrets_dependencies_or_editor_history`
 in `CustomerFlowTest` fails if one of them is tracked.
 
-### 8.4 Before you submit or merge
+### 9.4 Before you submit or merge
 1. `cd CODE && composer install && php artisan migrate:fresh --seed` works on a clean PostgreSQL database.
 2. `php artisan test` passes.
 3. `README.md` and `DOCUMENTATION/` match the code (routes, rules, demo accounts).
