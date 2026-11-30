@@ -96,7 +96,7 @@ DB_DATABASE=booknest
 DB_USERNAME=postgres
 DB_PASSWORD=your_password
 ```
-`.env` holds your personal passwords and is **never committed** (see [section 7](#7-git-workflow-and-project-coordination)).
+`.env` holds your personal passwords and is **never committed** (see [section 9](#9-git-workflow-and-project-coordination)).
 Sessions are stored in the database (`SESSION_DRIVER=database`), so run the migrations before opening the site.
 
 Optional setting: `BOOKNEST_DELIVERY_FEE` (VND, default `30000`) changes the delivery fee.
@@ -163,7 +163,7 @@ BookNest/
 ├── CODE/                       Laravel application
 │   ├── app/
 │   │   ├── Http/Controllers/   Auth/RegisterController, Auth/LoginController, ProfileController, CartController,
-│   │   │                       CouponController, CheckoutController, OrderController, HomeController (temporary)
+│   │   │                       CouponController, CheckoutController, OrderController, HomeController (storefront)
 │   │   ├── Http/Requests/      CheckoutRequest (checkout form validation)
 │   │   ├── Services/           CartService, PricingService, CouponService, OrderService, PaymentService
 │   │   ├── Models/             User, Category, Product, Coupon, Order, OrderItem
@@ -202,8 +202,7 @@ coupon validation · delivery fee · simulated payment · order confirmation · 
 Also included: cancelling a Pending order (members and guests) and members-only coupons.
 
 Not part of this scope (owned by teammates): product browsing pages (home, categories, search, product detail),
-responsive UI design, and the whole administrator area. `HomeController` + `resources/views/shop/home.blade.php`
-are only a **temporary** product list so "Add to cart" can be tried; the real product pages replace them.
+responsive UI design, and the whole administrator area (see [section 8](#8-storefront-ui-product-browsing-and-ajax) for the storefront).
 
 ### 6.1 How it works
 
@@ -249,7 +248,7 @@ Key rules:
 
 | Method & URL | Access | Purpose |
 |---|---|---|
-| `GET /` | everyone | Temporary product list (placeholder for the product pages) |
+| `GET /` | everyone | Home page: product list with search, category filter, sorting and pagination (see section 8) |
 | `GET/POST /register` | guest | Register a member account |
 | `GET/POST /login` (10/min), `POST /logout` | guest / member | Log in, log out |
 | `GET/PUT /profile` | member | Name, email, phone, delivery address |
@@ -283,8 +282,7 @@ warn about this). Prices are whole VND amounts. Laravel's `sessions` table store
   If you already have your own migrations for the same tables, keep one version only. The admin area changes
   `orders.status` / `payment_status`; the customer pages already display them. When an administrator cancels an order,
   the admin code must also return the books to stock (customer cancellation in `OrderService::cancel()` already does).
-- **UI owner:** replace `HomeController` and `shop/home.blade.php`. `layouts/app.blade.php` and `public/css/booknest.css`
-  are a basic shared layout; keep `@yield('content')`, the flash partial and the cart badge when restyling.
+- **UI owner:** the real storefront pages (`HomeController`, `shop/home.blade.php`, `shop/show.blade.php`) are done – see [section 8](#8-storefront-ui-product-browsing-and-ajax). When restyling `layouts/app.blade.php` and `public/css/booknest.css`, keep `@yield('content')`, the flash partial and the cart badge.
   On product cards / the detail page use `@include('partials.add-to-cart', ['product' => $product])`.
 
 ### 6.5 Known limitations
@@ -373,6 +371,7 @@ Key rules (integrated from `feature/dashboard-report`, `feature/customer-managem
 ### 7.5 Known limitations
 - Sales analytics currently aggregate monthly totals from `orders` in SQL tables without external charting libraries or PDF/Excel export buttons.
 - Product deletion is blocked by database `restrict` constraints once a book appears in `order_items`; administrators deactivate (`inactive`) discontinued titles instead.
+
 ---
 
 ## 8. Storefront UI, product browsing and AJAX
@@ -477,8 +476,8 @@ Responsive behaviour and the AJAX interactions are checked manually in the brows
 - Administrator pages still use a simpler style than the storefront; harmonising them is planned for Checkpoint 03.
 - Prices are sorted by the guest price; member prices are only displayed.
 - The best-selling and "new arrivals" shelves are not implemented (optional Advanced Feature).
-   
----   
+
+---
 
 ## 9. Git workflow and project coordination
 
