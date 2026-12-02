@@ -20,11 +20,14 @@ class OrderController extends Controller
     {
         $query = Order::with('user');
 
-        // Search order by order code or customer name
+        // Search order by ID or customer name
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where('id', 'like', "%{$search}%")
-                  ->orWhere('shipping_name', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('id', 'like', "%{$search}%")
+                    ->orWhere('shipping_name', 'like', "%{$search}%")
+                    ->orWhere('guest_name', 'like', "%{$search}%");
+            });
         }
 
         // Filter by status if provided
@@ -43,6 +46,7 @@ class OrderController extends Controller
     public function show(Order $order)
     {
         $order->load('items.product', 'user', 'coupon');
+
         return view('admin.orders.show', compact('order'));
     }
 
@@ -51,28 +55,62 @@ class OrderController extends Controller
      */
     public function update(Request $request, Order $order)
     {
-        $validated = $request->validate([
-            'status' => 'required|string|in:Pending,Processing,Completed,Cancelled,pending,processing,completed,cancelled',
-        ]);
-
-        $newStatus = ucfirst(strtolower($validated['status']));
-
-        if ($newStatus === Order::STATUS_CANCELLED) {
-            try {
-                if ($order->isCancellable()) {
-                    $this->orderService->cancel($order);
-                } else {
-                    $order->update(['status' => $newStatus]);
-                }
-            } catch (\Exception $e) {
-                return redirect()->route('admin.orders.index')
-                    ->with('error', $e->getMessage());
-            }
-        } else {
-            $order->update(['status' => $newStatus]);
+        if ($order->status === 'Cancelled') {
+            return redirect()
+                ->route('admin.orders.show', $order->id)
+                ->with('error', 'Cancelled orders cannot be updated.');
         }
 
-        return redirect()->route('admin.orders.index')
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:Pending,Confirmed,Shipping,Completed,Cancelled'],
+        ]);
+
+        $newStatus = $validated['status'];
+
+        if ($newStatus === $order->status) {
+            return redirect()
+                ->route('admin.orders.show', $order->id)
+                ->with('info', 'Order status is unchanged.');
+        }
+
+        if ($newStatus === 'Cancelled') {
+            try {
+                $this->orderService->cancel($order);
+
+                return redirect()
+                    ->route('admin.orders.show', $order->id)
+                    ->with('success', 'Order cancelled, stock restored, and payment updated.');
+            } catch (\Throwable $e) {
+                return redirect()
+                    ->route('admin.orders.show', $order->id)
+                    ->with('error', $e->getMessage());
+            }
+        }
+
+        $allowedTransitions = [
+            'Pending'   => ['Confirmed'],
+            'Confirmed' => ['Shipping'],
+            'Shipping'  => ['Completed'],
+            'Completed' => [],
+            'Cancelled' => [],
+        ];
+
+        if (! in_array($newStatus, $allowedTransitions[$order->status] ?? [], true)) {
+            return redirect()
+                ->route('admin.orders.show', $order->id)
+                ->with('error', "Invalid status transition from {$order->status} to {$newStatus}.");
+        }
+
+        $order->status = $newStatus;
+
+        if ($newStatus === 'Completed' && strtoupper((string) $order->payment_method) === 'COD') {
+            $order->payment_status = 'Paid';
+        }
+
+        $order->save();
+
+        return redirect()
+            ->route('admin.orders.show', $order->id)
             ->with('success', 'Order status updated successfully.');
     }
 }

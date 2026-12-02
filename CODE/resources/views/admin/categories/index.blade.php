@@ -10,7 +10,10 @@
     <div class="container mx-auto px-4 py-8">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-[#0F172A]">Category Management</h1>
-            <a href="{{ route('admin.categories.create') }}" class="bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold py-2 px-4 rounded">Add New Category</a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('admin.dashboard') }}" class="bg-[#334155] hover:bg-[#1E293B] text-white font-bold py-2 px-4 rounded">Back to Dashboard</a>
+                <a href="{{ route('admin.categories.create') }}" class="bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold py-2 px-4 rounded">Add New Category</a>
+            </div>
         </div>
 
         @if(session('success'))
