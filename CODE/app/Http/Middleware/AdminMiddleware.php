@@ -15,8 +15,17 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Check if user is authenticated and has admin role
-        if (!auth()->check() || auth()->user()->role !== 'admin') {
+        $user = $request->user();
+
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        $isAdmin = method_exists($user, 'isAdmin')
+            ? $user->isAdmin()
+            : ($user->role === 'admin');
+
+        if (! $isAdmin) {
             abort(403, 'Unauthorized action. Admin access required.');
         }
 

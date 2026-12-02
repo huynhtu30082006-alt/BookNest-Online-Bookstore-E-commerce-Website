@@ -10,7 +10,10 @@
     <div class="container mx-auto px-4 py-8 max-w-4xl">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-[#0F172A]">Order Details #{{ $order->id }}</h1>
-            <a href="{{ route('admin.orders.index') }}" class="bg-[#64748B] hover:bg-[#334155] text-white font-bold py-2 px-4 rounded">Back to Orders</a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('admin.dashboard') }}" class="bg-[#334155] hover:bg-[#1E293B] text-white font-bold py-2 px-4 rounded">Back to Dashboard</a>
+                <a href="{{ route('admin.orders.index') }}" class="bg-[#64748B] hover:bg-[#475569] text-white font-bold py-2 px-4 rounded">Back to Orders</a>
+            </div>
         </div>
 
         @if(session('success'))
@@ -19,44 +22,64 @@
             </div>
         @endif
 
+        @if(session('error'))
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                <span class="block sm:inline">{{ session('error') }}</span>
+            </div>
+        @endif
+
+        @if(session('info'))
+            <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded relative mb-4" role="alert">
+                <span class="block sm:inline">{{ session('info') }}</span>
+            </div>
+        @endif
+
         <!-- Order Information Card -->
         <div class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-6">
             <h2 class="text-lg font-bold text-[#334155] mb-4 border-b pb-2">Customer & Shipping Information</h2>
             <div class="grid grid-cols-2 gap-4 text-sm text-[#64748B]">
                 <div>
-                    <p><strong>Customer Name:</strong> {{ $order->shipping_name ?? $order->user->name ?? 'Guest' }}</p>
-                    <p class="mt-2"><strong>Email:</strong> {{ $order->shipping_email ?? $order->user->email ?? 'N/A' }}</p>
-                    <p class="mt-2"><strong>Phone:</strong> {{ $order->shipping_phone ?? 'N/A' }}</p>
+                    <p><strong>Customer Name:</strong> {{ $order->shipping_name ?? $order->guest_name ?? $order->user->name ?? 'Guest' }}</p>
+                    <p class="mt-2"><strong>Email:</strong> {{ $order->shipping_email ?? $order->guest_email ?? $order->user->email ?? 'N/A' }}</p>
+                    <p class="mt-2"><strong>Phone:</strong> {{ $order->shipping_phone ?? $order->guest_phone ?? 'N/A' }}</p>
                 </div>
                 <div>
-                    <p><strong>Shipping Address:</strong> {{ $order->shipping_address ?? 'N/A' }}</p>
+                    <p><strong>Shipping Address:</strong> {{ $order->shipping_address ?? $order->guest_address ?? 'N/A' }}</p>
                     <p class="mt-2"><strong>Order Date:</strong> {{ $order->created_at->format('Y-m-d H:i') }}</p>
                     <p class="mt-2">
-                        <strong>Current Status:</strong> 
-                        <span class="px-2 py-1 rounded text-xs font-bold 
-                            @if($order->status === 'completed') bg-[#DBEAFE] text-[#1E3A5F]
-                            @elseif($order->status === 'processing') bg-[#DBEAFE] text-[#1E3A5F]
-                            @elseif($order->status === 'cancelled') bg-red-200 text-red-800
-                            @else bg-[#DBEAFE] text-[#1E3A5F] @endif">
-                            {{ ucfirst($order->status) }}
+                        <strong>Current Status:</strong>
+                        <span class="px-2 py-1 rounded text-xs font-bold
+                            @if($order->status === 'Completed') bg-green-100 text-green-800
+                            @elseif($order->status === 'Shipping') bg-sky-100 text-sky-800
+                            @elseif($order->status === 'Confirmed') bg-blue-100 text-blue-800
+                            @elseif($order->status === 'Cancelled') bg-red-200 text-red-800
+                            @else bg-amber-100 text-amber-800 @endif">
+                            {{ $order->status }}
                         </span>
                     </p>
                 </div>
             </div>
 
             <!-- Update Status Form -->
-            <form action="{{ route('admin.orders.update', $order->id) }}" method="POST" class="mt-6 pt-4 border-t flex items-center gap-4">
-                @csrf
-                @method('PUT')
-                <label for="status" class="block text-[#334155] text-sm font-bold">Update Status:</label>
-                <select name="status" id="status" class="shadow border rounded py-2 px-3 text-[#334155] leading-tight focus:outline-none focus:shadow-outline">
-                    <option value="pending" {{ strtolower($order->status) === 'pending' ? 'selected' : '' }}>Pending</option>
-                    <option value="processing" {{ strtolower($order->status) === 'processing' ? 'selected' : '' }}>Processing</option>
-                    <option value="completed" {{ strtolower($order->status) === 'completed' ? 'selected' : '' }}>Completed</option>
-                    <option value="cancelled" {{ strtolower($order->status) === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                </select>
-                <button type="submit" class="bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold py-2 px-4 rounded text-sm">Update Status</button>
-            </form>
+            @if($order->status === 'Cancelled')
+                <div class="mt-6 pt-4 border-t text-sm text-red-700 font-medium">
+                    This order has been cancelled. Status updates are locked.
+                </div>
+            @else
+                <form action="{{ route('admin.orders.update', $order->id) }}" method="POST" class="mt-6 pt-4 border-t flex items-center gap-4">
+                    @csrf
+                    @method('PUT')
+                    <label for="status" class="block text-[#334155] text-sm font-bold">Update Status:</label>
+                    <select name="status" id="status" class="shadow border rounded py-2 px-3 text-[#334155] leading-tight focus:outline-none focus:shadow-outline">
+                        <option value="Pending" {{ $order->status === 'Pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="Confirmed" {{ $order->status === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
+                        <option value="Shipping" {{ $order->status === 'Shipping' ? 'selected' : '' }}>Shipping</option>
+                        <option value="Completed" {{ $order->status === 'Completed' ? 'selected' : '' }}>Completed</option>
+                        <option value="Cancelled" {{ $order->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                    </select>
+                    <button type="submit" class="bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold py-2 px-4 rounded text-sm">Update Status</button>
+                </form>
+            @endif
         </div>
 
         <!-- Ordered Items Table -->
