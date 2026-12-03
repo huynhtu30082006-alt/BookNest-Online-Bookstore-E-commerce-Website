@@ -10,7 +10,7 @@
     <div class="container mx-auto px-4 py-8">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-[#0F172A]">Customer Management</h1>
-            <a href="{{ route('admin.products.index') }}" class="bg-[#64748B] hover:bg-[#334155] text-white font-bold py-2 px-4 rounded">Back to Admin</a>
+            <a href="{{ route('admin.dashboard') }}" class="bg-[#334155] hover:bg-[#1E293B] text-white font-bold py-2 px-4 rounded">Back to Dashboard</a>
         </div>
 
         <!-- Search Form -->
