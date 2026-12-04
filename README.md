@@ -83,9 +83,18 @@ php artisan key:generate
 # 3. Create tables and demo data  (WARNING: migrate:fresh drops every table in the database)
 php artisan migrate:fresh --seed
 
-# 4. Start the site
+# 4. Link the image folder (REQUIRED, run once per machine)
+php artisan storage:link
+
+# 5. Start the site
 php artisan serve             # http://127.0.0.1:8000   (with Herd: http://booknest.test)
 ```
+
+> **Step 4 is required.** Product cover images uploaded in the admin area are saved in `storage/app/public`
+> and are served through the link `public/storage`. This link is not stored in Git, so without step 4 every
+> uploaded cover appears as a broken image.
+> On **Windows**, creating the link needs either a terminal opened with **Run as administrator**
+> or **Developer Mode** turned on (Settings → System → For developers).   
 
 The database settings in `.env` are:
 ```
@@ -113,7 +122,36 @@ Optional setting: `BOOKNEST_DELIVERY_FEE` (VND, default `30000`) changes the del
 | Out-of-stock book | *Minna no Nihongo – Sơ cấp 1* (stock 0) |
 
 Tip: to try a coupon you must be logged in and the cart subtotal (at member prices) must reach the coupon's minimum,
-e.g. 3 × *Atomic Habits* for `WELCOME25`.
+e.g. 3 × *Atomic Habits* for `WELCOME25`.   
+
+### 3.1 Troubleshooting
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Uploaded book cover shows a broken image (the product is created, `/storage/products/...` returns 404) | The `public/storage` link is missing | Run `php artisan storage:link` from the `CODE` folder. On Windows use a terminal opened as administrator, or turn on Developer Mode. If the link already exists but is broken, run `php artisan storage:link --force`. |
+| Creating a product shows **"The image failed to upload."** | PHP cannot write the uploaded file to its temporary folder (see below) | Set `upload_tmp_dir` in `php.ini` (see below) and restart the server |
+| Pages show a database error about the `sessions` table | Migrations were not run (sessions are stored in the database) | Run `php artisan migrate:fresh --seed` first, then open the site |
+
+#### "The image failed to upload." (Windows)
+
+This message does not come from the project code. It means PHP received the file but could not store it in its
+temporary upload folder, usually because the default folder (for example `C:\WINDOWS`) is not writable on that computer.
+It only happens on some computers. The fix is a one-time change of your own PHP configuration:
+
+1. Create a writable folder, for example `C:\php_tmp`.
+2. Find the `php.ini` that PHP is using: run `php --ini` and look at **Loaded Configuration File**
+   (with Laravel Herd it is inside `...\.config\herd\bin\php8x\`).
+3. Open that file and set these lines (remove the `;` at the start of a line if it has one):
+   ```ini
+   upload_tmp_dir = "C:\php_tmp"
+   upload_max_filesize = 10M
+   post_max_size = 12M
+   ```
+4. **Restart** the server: stop `php artisan serve` (Ctrl+C) and start it again, or quit and reopen Laravel Herd.
+   PHP reads `php.ini` only when it starts.
+5. Check the value with `php -i | findstr /I "upload_tmp_dir"` and try creating the product again.
+
+Cover images must be JPG, PNG or WebP and at most 2 MB (the limit in the admin form validation).
 
 ---
 
