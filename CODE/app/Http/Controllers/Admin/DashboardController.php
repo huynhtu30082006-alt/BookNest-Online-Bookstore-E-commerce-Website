@@ -15,7 +15,7 @@ class DashboardController extends Controller
     {
         // 1. Get overall system statistics
         $totalOrders = Order::count();
-        
+
         // Calculate total revenue (accepting both 'Completed' or lower case 'completed', excluding 'Cancelled')
         $totalRevenue = Order::where('status', '!=', 'Cancelled')
             ->selectRaw('SUM(subtotal - discount + delivery_fee) as total')
@@ -39,15 +39,15 @@ class DashboardController extends Controller
             $chartData[(int)$month] = $revenue;
         }
 
-        // 3. Get the latest 5 orders for quick review
-        $recentOrders = Order::with('user')->latest()->take(5)->get();
+        // 3. Get paginated recent orders (5 per page)
+        $recentOrders = Order::with('user')->latest()->paginate(5);
 
         return view('admin.dashboard.index', compact(
-            'totalOrders', 
-            'totalRevenue', 
-            'totalCustomers', 
-            'totalProducts', 
-            'chartData', 
+            'totalOrders',
+            'totalRevenue',
+            'totalCustomers',
+            'totalProducts',
+            'chartData',
             'recentOrders'
         ));
     }
