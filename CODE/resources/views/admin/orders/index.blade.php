@@ -60,9 +60,18 @@
                 <tbody class="text-[#64748B] text-sm font-light">
                     @forelse($orders as $order)
                         <tr class="border-b border-[#E2E8F0] hover:bg-[#F4F7FA]">
-                            <td class="py-3 px-6 text-left whitespace-nowrap font-bold">#{{ $order->id }}</td>
-                            <td class="py-3 px-6 text-left">{{ $order->shipping_name ?? $order->guest_name ?? $order->user->name ?? 'Guest' }}</td>
-                            <td class="py-3 px-6 text-right font-medium">{{ number_format($order->total_price ?? 0) }} đ</td>
+                            <td class="py-3 px-6 text-left whitespace-nowrap font-bold">
+                                #{{ $order->id }}
+                            </td>
+
+                            <td class="py-3 px-6 text-left">
+                                {{ $order->guest_name ?? $order->user?->name ?? 'Guest' }}
+                            </td>
+
+                            <td class="py-3 px-6 text-right font-medium">
+                                {{ number_format($order->total_price ?? 0) }} đ
+                            </td>
+
                             <td class="py-3 px-6 text-center">
                                 <span class="px-2 py-1 rounded text-xs font-semibold
                                     @if($order->status === 'Completed') bg-green-100 text-green-800
@@ -73,9 +82,13 @@
                                     {{ $order->status }}
                                 </span>
                             </td>
-                            <td class="py-3 px-6 text-center">{{ $order->created_at->format('Y-m-d H:i') }}</td>
+
                             <td class="py-3 px-6 text-center">
-                                <div class="flex item-center justify-center gap-2">
+                                {{ $order->created_at->format('Y-m-d H:i') }}
+                            </td>
+
+                            <td class="py-3 px-6 text-center">
+                                <div class="flex items-center justify-center gap-2">
                                     <a href="{{ route('admin.orders.show', $order->id) }}" class="bg-[#0284C7] hover:bg-[#0369A1] text-white px-3 py-1 rounded text-xs">View</a>
                                 </div>
                             </td>
