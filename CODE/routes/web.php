@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RevenueController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -92,4 +93,8 @@ Route::prefix('admin')
             AdminCustomerController::class,
             'updateStatus'
         ])->name('customers.update-status');
+
+        // Revenue Report - H3
+        Route::get('/reports/revenue', [RevenueController::class, 'index'])
+            ->name('reports.revenue');
     });
