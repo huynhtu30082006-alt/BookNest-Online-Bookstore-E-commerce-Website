@@ -20,15 +20,19 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
+        // Only active accounts can log in
+        $credentials['is_active'] = true;
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'The email or password is incorrect.']);
+                ->withErrors([
+                    'email' => 'Invalid email, password, or locked account.'
+                ]);
         }
 
         $request->session()->regenerate();
 
-        if (Auth::user()->isAdmin()) 
-        {
+        if (Auth::user()->isAdmin()) {
             return redirect()->intended(route('admin.dashboard'));
         }
 
@@ -40,10 +44,11 @@ class LoginController extends Controller
     {
         Auth::logout();
 
-        // Drop the whole session (cart, coupon) so the next visitor on a shared computer starts clean.
+        // Drop the whole session (cart, coupon)
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'You have been logged out.');
+        return redirect()->route('home')
+            ->with('success', 'You have been logged out.');
     }
 }
