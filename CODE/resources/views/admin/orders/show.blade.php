@@ -37,15 +37,36 @@
         <!-- Order Information Card -->
         <div class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-6">
             <h2 class="text-lg font-bold text-[#334155] mb-4 border-b pb-2">Customer & Shipping Information</h2>
+
             <div class="grid grid-cols-2 gap-4 text-sm text-[#64748B]">
                 <div>
-                    <p><strong>Customer Name:</strong> {{ $order->shipping_name ?? $order->guest_name ?? $order->user->name ?? 'Guest' }}</p>
-                    <p class="mt-2"><strong>Email:</strong> {{ $order->shipping_email ?? $order->guest_email ?? $order->user->email ?? 'N/A' }}</p>
-                    <p class="mt-2"><strong>Phone:</strong> {{ $order->shipping_phone ?? $order->guest_phone ?? 'N/A' }}</p>
+                    <p>
+                        <strong>Customer Name:</strong>
+                        {{ $order->guest_name ?? $order->user?->name ?? 'Guest' }}
+                    </p>
+
+                    <p class="mt-2">
+                        <strong>Email:</strong>
+                        {{ $order->guest_email ?? $order->user?->email ?? 'N/A' }}
+                    </p>
+
+                    <p class="mt-2">
+                        <strong>Phone:</strong>
+                        {{ $order->guest_phone ?? 'N/A' }}
+                    </p>
                 </div>
+
                 <div>
-                    <p><strong>Shipping Address:</strong> {{ $order->shipping_address ?? $order->guest_address ?? 'N/A' }}</p>
-                    <p class="mt-2"><strong>Order Date:</strong> {{ $order->created_at->format('Y-m-d H:i') }}</p>
+                    <p>
+                        <strong>Shipping Address:</strong>
+                        {{ $order->guest_address ?? 'N/A' }}
+                    </p>
+
+                    <p class="mt-2">
+                        <strong>Order Date:</strong>
+                        {{ $order->created_at->format('Y-m-d H:i') }}
+                    </p>
+
                     <p class="mt-2">
                         <strong>Current Status:</strong>
                         <span class="px-2 py-1 rounded text-xs font-bold
@@ -69,7 +90,11 @@
                 <form action="{{ route('admin.orders.update', $order->id) }}" method="POST" class="mt-6 pt-4 border-t flex items-center gap-4">
                     @csrf
                     @method('PUT')
-                    <label for="status" class="block text-[#334155] text-sm font-bold">Update Status:</label>
+
+                    <label for="status" class="block text-[#334155] text-sm font-bold">
+                        Update Status:
+                    </label>
+
                     <select name="status" id="status" class="shadow border rounded py-2 px-3 text-[#334155] leading-tight focus:outline-none focus:shadow-outline">
                         <option value="Pending" {{ $order->status === 'Pending' ? 'selected' : '' }}>Pending</option>
                         <option value="Confirmed" {{ $order->status === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
@@ -77,7 +102,10 @@
                         <option value="Completed" {{ $order->status === 'Completed' ? 'selected' : '' }}>Completed</option>
                         <option value="Cancelled" {{ $order->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
                     </select>
-                    <button type="submit" class="bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold py-2 px-4 rounded text-sm">Update Status</button>
+
+                    <button type="submit" class="bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold py-2 px-4 rounded text-sm">
+                        Update Status
+                    </button>
                 </form>
             @endif
         </div>
@@ -85,6 +113,7 @@
         <!-- Ordered Items Table -->
         <div class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
             <h2 class="text-lg font-bold text-[#334155] mb-4 border-b pb-2">Ordered Products</h2>
+
             <table class="min-w-full bg-white">
                 <thead>
                     <tr class="bg-[#E2E8F0] text-[#64748B] uppercase text-xs leading-normal">
@@ -94,20 +123,37 @@
                         <th class="py-3 px-4 text-right">Subtotal</th>
                     </tr>
                 </thead>
+
                 <tbody class="text-[#64748B] text-sm font-light">
                     @foreach($order->items as $item)
                         <tr class="border-b border-[#E2E8F0]">
-                            <td class="py-3 px-4 text-left font-medium">{{ $item->product->name ?? 'Deleted Product' }}</td>
-                            <td class="py-3 px-4 text-center">{{ $item->quantity }}</td>
-                            <td class="py-3 px-4 text-right">{{ number_format($item->price) }} đ</td>
-                            <td class="py-3 px-4 text-right font-medium">{{ number_format($item->price * $item->quantity) }} đ</td>
+                            <td class="py-3 px-4 text-left font-medium">
+                                {{ $item->product?->name ?? 'Deleted Product' }}
+                            </td>
+
+                            <td class="py-3 px-4 text-center">
+                                {{ $item->quantity }}
+                            </td>
+
+                            <td class="py-3 px-4 text-right">
+                                {{ number_format($item->price) }} đ
+                            </td>
+
+                            <td class="py-3 px-4 text-right font-medium">
+                                {{ number_format($item->price * $item->quantity) }} đ
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
 
             <div class="mt-4 text-right">
-                <p class="text-lg font-bold text-[#0F172A]">Total Amount: <span class="text-[#0284C7]">{{ number_format($order->total_price) }} đ</span></p>
+                <p class="text-lg font-bold text-[#0F172A]">
+                    Total Amount:
+                    <span class="text-[#0284C7]">
+                        {{ number_format($order->total_price) }} đ
+                    </span>
+                </p>
             </div>
         </div>
     </div>

@@ -22,11 +22,17 @@ class OrderController extends Controller
 
         // Search order by ID or customer name
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
+
             $query->where(function ($q) use ($search) {
-                $q->where('id', 'like', "%{$search}%")
-                    ->orWhere('shipping_name', 'like', "%{$search}%")
-                    ->orWhere('guest_name', 'like', "%{$search}%");
+                $q->whereRaw(
+                    'CAST(id AS TEXT) LIKE ?',
+                    ["%{$search}%"]
+                )
+                ->orWhere('guest_name', 'ilike', "%{$search}%")
+                ->orWhereHas('user', function ($userQuery) use ($search) {
+                    $userQuery->where('name', 'ilike', "%{$search}%");
+                });
             });
         }
 
@@ -35,7 +41,9 @@ class OrderController extends Controller
             $query->where('status', $request->status);
         }
 
-        $orders = $query->latest()->paginate(10)->withQueryString();
+        $orders = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.orders.index', compact('orders'));
     }
@@ -62,7 +70,11 @@ class OrderController extends Controller
         }
 
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:Pending,Confirmed,Shipping,Completed,Cancelled'],
+            'status' => [
+                'required',
+                'string',
+                'in:Pending,Confirmed,Shipping,Completed,Cancelled'
+            ],
         ]);
 
         $newStatus = $validated['status'];
