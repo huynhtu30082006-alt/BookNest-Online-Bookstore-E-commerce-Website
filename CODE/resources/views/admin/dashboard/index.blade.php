@@ -75,6 +75,10 @@
                     @endforeach
                 </tbody>
             </table>
+
+            <div class="mt-3">
+                {{ $recentOrders->links() }}
+            </div>
         </div>
     </div>
 </div>
