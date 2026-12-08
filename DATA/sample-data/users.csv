@@ -1,0 +1,3 @@
+id,name,email,phone,address,role,is_active,created_at,updated_at
+1,Lan Nguyen,lan@example.com,+84901234567,"12 Nguyen Van Bao, Go Vap District, Ho Chi Minh City",customer,t,2026-12-08 11:30:25,2026-12-08 11:30:25
+2,BookNest Admin,admin@booknest.test,+84900000000,,admin,t,2026-12-08 11:30:25,2026-12-08 11:30:25
