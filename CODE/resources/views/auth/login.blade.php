@@ -12,15 +12,50 @@
                     @csrf
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}"
-                               class="form-control @error('email') is-invalid @enderror" required autofocus autocomplete="email">
-                        @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="input-group auth-input-group">
+                            <input type="email" id="email" name="email" value="{{ old('email') }}"
+                                   class="form-control @error('email') is-invalid @enderror" required autofocus autocomplete="email">
+                            @error('email')
+                                <span class="input-group-text auth-validation-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                        <circle cx="8" cy="8" r="6"></circle>
+                                        <path d="M8 4.5v4"></path>
+                                        <circle cx="8" cy="11" r=".5" fill="currentColor"></circle>
+                                    </svg>
+                                </span>
+                            @enderror
+                        </div>
+                        @error('email') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
-                        <input type="password" id="password" name="password"
-                               class="form-control @error('password') is-invalid @enderror" required autocomplete="current-password">
-                        @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="input-group auth-input-group">
+                            <input type="password" id="password" name="password"
+                                   class="form-control @error('password') is-invalid @enderror" required autocomplete="current-password">
+                            @error('password')
+                                <span class="input-group-text auth-validation-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                        <circle cx="8" cy="8" r="6"></circle>
+                                        <path d="M8 4.5v4"></path>
+                                        <circle cx="8" cy="11" r=".5" fill="currentColor"></circle>
+                                    </svg>
+                                </span>
+                            @enderror
+                            <button type="button" class="btn btn-outline-secondary auth-password-toggle"
+                                    data-password-toggle="password" aria-label="Show password" aria-pressed="false">
+                                <svg class="password-toggle-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="password-toggle-hide d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m3 3 18 18"></path>
+                                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+                                    <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9"></path>
+                                    <path d="M6.6 6.6C3.6 8.5 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 3-.4"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        @error('password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="remember" id="remember">

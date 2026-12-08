@@ -1188,6 +1188,22 @@ a {
     background-color: #3B8F62 !important;
 }
 
+.auth-input-group .form-control.is-invalid {
+    background-image: none;
+}
+
+.auth-validation-icon {
+    background-color: #FFFFFF;
+    border-color: var(--bs-form-invalid-border-color);
+    color: var(--bs-form-invalid-color);
+}
+
+.auth-password-toggle {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+}
+
 .text-muted {
     color: #666666 !important;
 }

@@ -15,7 +15,7 @@ class DashboardController extends Controller
     {
         // 1. Get overall system statistics
         $totalOrders = Order::count();
-        
+
         // Calculate total revenue (accepting both 'Completed' or lower case 'completed', excluding 'Cancelled')
         $totalRevenue = Order::where('status', '!=', 'Cancelled')
             ->selectRaw('SUM(subtotal - discount + delivery_fee) as total')
@@ -24,14 +24,18 @@ class DashboardController extends Controller
         $totalCustomers = User::where('role', 'customer')->count();
         $totalProducts = Product::count();
 
-        // 2. Get monthly revenue statistics for the current year (PostgreSQL compatible)
+        // 2. Get monthly revenue statistics for the current year (SQLite & PostgreSQL compatible)
+        $monthExpression = DB::connection()->getDriverName() === 'sqlite'
+            ? "CAST(strftime('%m', created_at) AS INTEGER)"
+            : 'EXTRACT(MONTH FROM created_at)';
+
         $monthlyRevenue = Order::select(
                 DB::raw('SUM(subtotal - discount + delivery_fee) as revenue'),
-                DB::raw('EXTRACT(MONTH FROM created_at) as month')
+                DB::raw("{$monthExpression} as month")
             )
             ->where('status', '!=', 'Cancelled')
             ->whereYear('created_at', date('Y'))
-            ->groupBy(DB::raw('EXTRACT(MONTH FROM created_at)'))
+            ->groupBy(DB::raw($monthExpression))
             ->pluck('revenue', 'month');
 
         $chartData = array_fill(1, 12, 0);
@@ -43,11 +47,11 @@ class DashboardController extends Controller
         $recentOrders = Order::with('user')->latest()->take(5)->get();
 
         return view('admin.dashboard.index', compact(
-            'totalOrders', 
-            'totalRevenue', 
-            'totalCustomers', 
-            'totalProducts', 
-            'chartData', 
+            'totalOrders',
+            'totalRevenue',
+            'totalCustomers',
+            'totalProducts',
+            'chartData',
             'recentOrders'
         ));
     }

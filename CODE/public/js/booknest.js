@@ -51,6 +51,21 @@
         document.querySelectorAll(selector).forEach(function (el) { el.classList.toggle('d-none', !show); });
     }
 
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-password-toggle]');
+        if (!button) { return; }
+
+        var input = document.getElementById(button.getAttribute('data-password-toggle'));
+        if (!input) { return; }
+
+        var showPassword = input.type === 'password';
+        input.type = showPassword ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(showPassword));
+        button.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+        button.querySelector('.password-toggle-show').classList.toggle('d-none', showPassword);
+        button.querySelector('.password-toggle-hide').classList.toggle('d-none', !showPassword);
+    });
+
     /** Refresh every price element from the server's formatted summary payload. */
     function applySummary(data) {
         var badge = document.getElementById('cart-count');

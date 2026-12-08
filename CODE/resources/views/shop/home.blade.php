@@ -66,9 +66,9 @@
         @endif
         <div class="col">
             <article class="card book-card h-100">
-                <a class="book-cover-frame" href="{{ route('products.show', $product) }}" aria-label="Xem {{ $product->name }}">
+                <a class="book-cover-frame" href="{{ route('products.show', $product) }}" aria-label="View {{ $product->name }}">
                     @if ($product->image_url)
-                        <img class="book-cover-image" src="{{ $product->image_url }}" alt="Cover of {{ $product->name }}">
+                        <img class="book-cover-image" src="{{ asset($product->image_url) }}" alt="Cover of {{ $product->name }}">
                     @else
                         <div class="book-cover-placeholder" aria-label="Book cover">
                             <span class="cover-title">{{ $product->name }}</span>
