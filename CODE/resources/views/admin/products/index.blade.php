@@ -85,7 +85,7 @@
 
         <!-- Pagination -->
         <div class="mt-4">
-            {{ $products->links() }}
+            {{ $products->links('pagination::tailwind') }}
         </div>
     </div>
 </body>
