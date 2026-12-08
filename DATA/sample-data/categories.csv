@@ -1,0 +1,5 @@
+id,name,slug,description,is_active,created_at,updated_at
+1,Literature,literature,"Novels, short stories and classic literature.",t,2026-12-08 11:30:25,2026-12-08 11:30:25
+2,Self-development,self-development,"Books on habits, mindset and career growth.",t,2026-12-08 11:30:25,2026-12-08 11:30:25
+3,Textbooks & IT,textbooks-it,Textbooks and programming / IT references.,t,2026-12-08 11:30:25,2026-12-08 11:30:25
+4,Foreign languages,foreign-languages,"English, Japanese and Korean learning materials.",t,2026-12-08 11:30:25,2026-12-08 11:30:25
