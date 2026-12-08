@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\DB;
 class RevenueService
 {
     /**
+     * Shared revenue calculation formula.
+     */
+    private const REVENUE_FORMULA =
+        'GREATEST(0, o.subtotal - o.discount) + o.delivery_fee';
+
+    /**
      * Only completed and paid orders are counted as sales.
      */
     public function eligibleOrders(): Builder
@@ -18,6 +24,20 @@ class RevenueService
         return DB::table('orders as o')
             ->where('o.status', Order::STATUS_COMPLETED)
             ->where('o.payment_status', Order::PAYMENT_PAID);
+    }
+
+    /**
+     * Calculate total revenue across all eligible orders.
+     */
+    public function totalRevenue(): int
+    {
+        $result = $this->eligibleOrders()
+            ->selectRaw(
+                'COALESCE(SUM(' . self::REVENUE_FORMULA . '), 0) AS revenue'
+            )
+            ->first();
+
+        return (int) ($result->revenue ?? 0);
     }
 
     /**
@@ -47,15 +67,9 @@ class RevenueService
             ->selectRaw('DATE(o.created_at) AS report_date')
             ->selectRaw('COUNT(o.id) AS total_orders')
             ->selectRaw('COALESCE(SUM(i.total_books), 0) AS total_books')
-            ->selectRaw('
-                COALESCE(
-                    SUM(
-                        GREATEST(0, o.subtotal - o.discount)
-                        + o.delivery_fee
-                    ),
-                    0
-                ) AS revenue
-            ')
+            ->selectRaw(
+                'COALESCE(SUM(' . self::REVENUE_FORMULA . '), 0) AS revenue'
+            )
             ->groupByRaw('DATE(o.created_at)')
             ->orderBy('report_date')
             ->get();
@@ -71,5 +85,17 @@ class RevenueService
             'total_books' => (int) $reports->sum('total_books'),
             'total_revenue' => (int) $reports->sum('revenue'),
         ];
+    }
+
+    /**
+     * Get summary statistics for a selected date range.
+     */
+    public function summaryForPeriod(
+        string $startDate,
+        string $endDate
+    ): array {
+        return $this->summarize(
+            $this->daily($startDate, $endDate)
+        );
     }
 }
