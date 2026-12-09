@@ -15,11 +15,12 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
-use App\Http\Controllers\Admin\DashboardController; // <- Thêm import DashboardController
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RevenueController;
 
 use Illuminate\Support\Facades\Route;
 
-// Storefront (placeholder until the product-browsing pages are merged)
+// Storefront
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/books/{product}', [HomeController::class, 'show'])->name('products.show');
 
@@ -51,22 +52,49 @@ Route::delete('/cart/coupon', [CouponController::class, 'remove'])->name('coupon
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
-// Order confirmation + customer-side order status (guest lookup defined before {order})
+// Order confirmation and customer-side order status
 Route::get('/orders/track', [OrderController::class, 'trackForm'])->name('orders.track');
-Route::post('/orders/track', [OrderController::class, 'track'])->middleware('throttle:10,1')->name('orders.track.submit');
-Route::get('/orders/{order}/confirmation', [OrderController::class, 'confirmation'])->whereNumber('order')->name('orders.confirmation');
-Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
-Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+Route::post('/orders/track', [OrderController::class, 'track'])
+    ->middleware('throttle:10,1')
+    ->name('orders.track.submit');
+
+Route::get('/orders/{order}/confirmation', [OrderController::class, 'confirmation'])
+    ->whereNumber('order')
+    ->name('orders.confirmation');
+
+Route::get('/orders/{order}', [OrderController::class, 'show'])
+    ->whereNumber('order')
+    ->name('orders.show');
+
+Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+    ->whereNumber('order')
+    ->name('orders.cancel');
 
 // ADMIN MANAGEMENT MODULES
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
     ->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard'); // <- Thêm route Dashboard
+
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
         Route::resource('categories', CategoryController::class);
         Route::resource('products', ProductController::class);
         Route::resource('orders', AdminOrderController::class);
         Route::resource('coupons', AdminCouponController::class);
-        Route::resource('customers', AdminCustomerController::class);
+
+        // Customer Management - H2
+        Route::resource('customers', AdminCustomerController::class)
+            ->only(['index', 'show']);
+
+        // Lock or unlock customer account
+        Route::patch('/customers/{customer}/status', [
+            AdminCustomerController::class,
+            'updateStatus'
+        ])->name('customers.update-status');
+
+        // Revenue Report - H3
+        Route::get('/reports/revenue', [RevenueController::class, 'index'])
+            ->name('reports.revenue');
     });
