@@ -141,7 +141,7 @@
 
         <!-- Pagination -->
         <div class="mt-4">
-            $customers->links('pagination::tailwind')
+            {{ $customers->links('pagination::tailwind') }}
         </div>
     </div>
 </body>
