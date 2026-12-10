@@ -73,8 +73,9 @@
             </table>
         </div>
 
+        <!-- Pagination -->
         <div class="mt-4">
-            {{ $coupons->links() }}
+            {{ $coupons->links('pagination::tailwind') }}
         </div>
     </div>
 </body>
