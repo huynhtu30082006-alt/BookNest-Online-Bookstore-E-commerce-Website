@@ -21,14 +21,6 @@ class DashboardController extends Controller
     {
         // 1. Overall system statistics
         $totalOrders = Order::count();
-<<<<<<< HEAD
-
-        // Calculate total revenue (accepting both 'Completed' or lower case 'completed', excluding 'Cancelled')
-        $totalRevenue = Order::where('status', '!=', 'Cancelled')
-            ->selectRaw('SUM(subtotal - discount + delivery_fee) as total')
-            ->value('total') ?? 0;
-=======
->>>>>>> origin/develop
 
         $totalRevenue = $this->revenueService
             ->totalRevenue();
@@ -38,24 +30,8 @@ class DashboardController extends Controller
 
         $totalProducts = Product::count();
 
-<<<<<<< HEAD
-        // 2. Get monthly revenue statistics for the current year (SQLite & PostgreSQL compatible)
-        $monthExpression = DB::connection()->getDriverName() === 'sqlite'
-            ? "CAST(strftime('%m', created_at) AS INTEGER)"
-            : 'EXTRACT(MONTH FROM created_at)';
-
-        $monthlyRevenue = Order::select(
-                DB::raw('SUM(subtotal - discount + delivery_fee) as revenue'),
-                DB::raw("{$monthExpression} as month")
-            )
-            ->where('status', '!=', 'Cancelled')
-            ->whereYear('created_at', date('Y'))
-            ->groupBy(DB::raw($monthExpression))
-            ->pluck('revenue', 'month');
-=======
         // 2. Define report periods
         $today = CarbonImmutable::today();
->>>>>>> origin/develop
 
         $todayDate = $today->toDateString();
 
@@ -112,11 +88,7 @@ class DashboardController extends Controller
             'totalRevenue',
             'totalCustomers',
             'totalProducts',
-<<<<<<< HEAD
-            'chartData',
-=======
             'salesSummary',
->>>>>>> origin/develop
             'recentOrders'
         ));
     }
