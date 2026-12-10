@@ -4,12 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\BestSellerService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    public function __construct(
+        private readonly BestSellerService $bestSellerService
+    ) {
+    }
+
     public function index(Request $request): View
     {
         $query = Product::query()->active()->with('category');
@@ -17,7 +23,10 @@ class HomeController extends Controller
         $category = $request->query('category');
         $sort = $request->query('sort');
 
-        if (is_string($search) && trim($search) !== '') {
+        $hasSearch = is_string($search) && trim($search) !== '';
+        $hasCategory = is_string($category) && $category !== '';
+
+        if ($hasSearch) {
             $search = trim($search);
             $query->where(function (Builder $query) use ($search): void {
                 $query->where('name', 'like', "%{$search}%")
@@ -25,7 +34,7 @@ class HomeController extends Controller
             });
         }
 
-        if (is_string($category) && $category !== '') {
+        if ($hasCategory) {
             $query->whereHas('category', fn (Builder $query): Builder => $query->where('slug', $category));
         }
 
@@ -38,8 +47,11 @@ class HomeController extends Controller
 
         $products = $query->paginate(8)->withQueryString();
         $categories = Category::query()->where('is_active', true)->orderBy('name')->get();
+        $bestSellers = (!$hasSearch && !$hasCategory)
+            ? $this->bestSellerService->getBestSellers(6)
+            : collect();
 
-        return view('shop.home', compact('products', 'categories'));
+        return view('shop.home', compact('products', 'categories', 'bestSellers'));
     }
 
     public function show(Product $product): View

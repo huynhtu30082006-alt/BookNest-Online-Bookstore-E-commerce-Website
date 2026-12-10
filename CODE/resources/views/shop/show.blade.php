@@ -14,7 +14,7 @@
         <div class="col-lg-5">
             <div class="product-detail-cover">
                 @if ($product->image_url)
-                    <img src="{{ $product->image_url }}" alt="Cover of {{ $product->name }}">
+                    <img src="{{ asset($product->image_url) }}" alt="Cover of {{ $product->name }}">
                 @else
                     <div class="book-cover-placeholder">
                         <span class="cover-title">{{ $product->name }}</span>

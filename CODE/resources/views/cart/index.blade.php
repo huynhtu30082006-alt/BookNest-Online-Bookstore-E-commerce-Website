@@ -28,7 +28,7 @@
                     <li class="list-group-item p-3" data-line="{{ $p->id }}">
                         <div class="d-flex gap-3">
                             <div class="book-cover cart-thumb">
-                                @if ($p->image_url) <img src="{{ $p->image_url }}" alt="Cover of {{ $p->name }}"> @else 📖 @endif
+                                @if ($p->image_url) <img src="{{ asset($p->image_url) }}" alt="Cover of {{ $p->name }}"> @else 📖 @endif
                             </div>
                             <div class="flex-grow-1">
                                 <div class="fw-semibold">{{ $p->name }}</div>

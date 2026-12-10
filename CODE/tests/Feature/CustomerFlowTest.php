@@ -241,8 +241,8 @@ class CustomerFlowTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([$cheaperBook->name, $pricierBook->name])
             ->assertDontSee($otherCategoryBook->name)
-            ->assertSee('Giá khách')
-            ->assertSee('Giá thành viên');
+            ->assertSee('Guest price')
+            ->assertSee('Member price');
     }
 
     public function test_storefront_product_detail_is_available_for_active_books_only(): void
@@ -252,15 +252,48 @@ class CustomerFlowTest extends TestCase
         $this->get(route('products.show', $product))
             ->assertOk()
             ->assertSee('The BookNest Detail')
-            ->assertSee('Giá thành viên')
-            ->assertSee('Giá khách')
-            ->assertSee('Mua ngay');
+            ->assertSee('Member price')
+            ->assertSee('Guest price')
+            ->assertSee('Buy now');
 
         $this->post(route('cart.add', $product), ['quantity' => 1, 'buy_now' => 1])
             ->assertRedirect(route('checkout.show'));
 
         $product->update(['status' => 'inactive']);
         $this->get(route('products.show', $product))->assertNotFound();
+    }
+
+    public function test_storefront_renders_product_images_and_falls_back_to_css_covers(): void
+    {
+        $imagePath = 'images/books/minna-no-nihongo-1.jpg';
+        $bookWithImage = $this->book(['name' => 'Book With Image', 'image_url' => $imagePath]);
+        $bookWithoutImage = $this->book(['name' => 'Book Without Image', 'image_url' => null]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('src="'.asset($imagePath).'"', false)
+            ->assertSee('book-cover-placeholder', false);
+
+        $this->get(route('products.show', $bookWithImage))
+            ->assertOk()
+            ->assertSee('src="'.asset($imagePath).'"', false);
+
+        $this->get(route('products.show', $bookWithoutImage))
+            ->assertOk()
+            ->assertSee('book-cover-placeholder', false);
+    }
+
+    public function test_product_seeder_uses_existing_book_cover_images(): void
+    {
+        $this->seed(\Database\Seeders\CategorySeeder::class);
+        $this->seed(\Database\Seeders\ProductSeeder::class);
+
+        $products = Product::whereNotNull('image_url')->get();
+        $this->assertCount(12, $products);
+
+        foreach ($products as $product) {
+            $this->assertFileExists(public_path($product->image_url), "Missing cover for {$product->name}");
+        }
     }
 
     public function test_storefront_paginates_eight_books_and_preserves_filters(): void
@@ -298,7 +331,9 @@ class CustomerFlowTest extends TestCase
 
     public function test_registration_page_is_available_to_guests(): void
     {
-        $this->get('/register')->assertOk();
+        $this->get('/register')->assertOk()
+            ->assertSee('data-password-toggle="password"', false)
+            ->assertSee('data-password-toggle="password_confirmation"', false);
     }
 
     public function test_user_can_register_and_is_logged_in_as_customer(): void
@@ -424,7 +459,9 @@ class CustomerFlowTest extends TestCase
 
     public function test_login_page_is_available_to_guests(): void
     {
-        $this->get('/login')->assertOk();
+        $this->get('/login')->assertOk()
+            ->assertSee('data-password-toggle="password"', false)
+            ->assertSee('aria-label="Show password"', false);
     }
 
     public function test_member_can_log_in_and_log_out(): void

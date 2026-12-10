@@ -51,6 +51,72 @@
     </form>
 </section>
 
+@if (!empty($bestSellers) && $bestSellers->isNotEmpty())
+    <section class="mb-5" aria-labelledby="best-selling-heading">
+        <div class="shelf-heading d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-3 mb-lg-4">
+            <div>
+                <span class="eyebrow text-bn">Top picks</span>
+                <h2 id="best-selling-heading" class="h3 mb-0">Best-selling</h2>
+            </div>
+            <span class="small text-muted">Most popular books</span>
+        </div>
+
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+            @foreach ($bestSellers as $product)
+                @php
+                    $coverPath = $product->image_url ?: 'images/books/default-book.jpg';
+                    $fallbackCover = asset('images/books/default-book.jpg');
+                @endphp
+                <div class="col">
+                    <article class="card book-card h-100">
+                        <a class="book-cover-frame" href="{{ route('products.show', $product) }}" aria-label="View {{ $product->name }}">
+                            <img
+                                class="book-cover-image"
+                                src="{{ asset($coverPath) }}"
+                                alt="Cover of {{ $product->name }}"
+                                onerror="this.onerror=null;this.src='{{ $fallbackCover }}';"
+                            >
+                        </a>
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                <span class="book-category mb-0">{{ $product->category?->name }}</span>
+                                @if (($product->total_sold ?? 0) > 0)
+                                    <span class="badge text-bg-light border small">Sold {{ $product->total_sold }}</span>
+                                @endif
+                            </div>
+                            <h3 class="book-title"><a href="{{ route('products.show', $product) }}">{{ $product->name }}</a></h3>
+                            <p class="book-author mb-2">{{ $product->author }}</p>
+
+                            <div class="book-prices mt-auto">
+                                <div class="member-price-line">
+                                    <span class="price-caption">Member price</span>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <strong>{{ \App\Support\Money::vnd($product->member_price) }}</strong>
+                                        @if ($product->guest_price > 0 && $product->member_price < $product->guest_price)
+                                            <span class="discount-badge">-{{ (int) floor((($product->guest_price - $product->member_price) * 100) / $product->guest_price) }}%</span>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="guest-price-line">
+                                    <span>Guest price</span>
+                                    <strong>{{ \App\Support\Money::vnd($product->guest_price) }}</strong>
+                                </div>
+                            </div>
+                            <div class="stock-status {{ $product->stock > 0 ? 'is-available' : 'is-sold-out' }}">
+                                <span class="stock-status-dot" aria-hidden="true"></span>
+                                {{ $product->stock > 0 ? 'In stock' : 'Out of stock' }}
+                            </div>
+                            <div class="mt-2">
+                                @include('partials.add-to-cart', ['product' => $product])
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif
+
 <section aria-labelledby="book-shelf-heading">
     <div class="shelf-heading d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-3 mb-lg-4">
         <div>
@@ -66,9 +132,14 @@
         @endif
         <div class="col">
             <article class="card book-card h-100">
-                <a class="book-cover-frame" href="{{ route('products.show', $product) }}" aria-label="Xem {{ $product->name }}">
+                <a class="book-cover-frame" href="{{ route('products.show', $product) }}" aria-label="View {{ $product->name }}">
                     @if ($product->image_url)
-                        <img class="book-cover-image" src="{{ $product->image_url }}" alt="Cover of {{ $product->name }}">
+                        <img
+                            class="book-cover-image"
+                            src="{{ asset($product->image_url) }}"
+                            alt="Cover of {{ $product->name }}"
+                            onerror="this.onerror=null;this.src='{{ asset('images/books/default-book.jpg') }}';"
+                        >
                     @else
                         <div class="book-cover-placeholder" aria-label="Book cover">
                             <span class="cover-title">{{ $product->name }}</span>
