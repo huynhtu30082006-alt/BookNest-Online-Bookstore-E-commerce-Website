@@ -21,7 +21,7 @@
         <div class="hero-star hero-star-two">✧</div>
     </div>
 </section>
-
+@include('partials.welcome-banner')
 <section class="book-search-panel mb-4" aria-label="Search and filter books">
     <form method="GET" action="{{ route('home') }}" class="row g-3 align-items-end">
         <input type="hidden" name="search" value="{{ request('search') }}">
@@ -104,7 +104,13 @@
                             </div>
                             <div class="stock-status {{ $product->stock > 0 ? 'is-available' : 'is-sold-out' }}">
                                 <span class="stock-status-dot" aria-hidden="true"></span>
-                                {{ $product->stock > 0 ? 'In stock' : 'Out of stock' }}
+                                @if($product->stock <= 0)
+                                    Out of stock
+                                @elseif($product->stock <= 5)
+                                    Only {{ $product->stock }} left
+                                @else
+                                    In stock ({{ $product->stock }} available)
+                                @endif
                             </div>
                             <div class="mt-2">
                                 @include('partials.add-to-cart', ['product' => $product])
@@ -170,7 +176,13 @@
                     </div>
                     <div class="stock-status {{ $product->stock > 0 ? 'is-available' : 'is-sold-out' }}">
                         <span class="stock-status-dot" aria-hidden="true"></span>
-                        {{ $product->stock > 0 ? 'In stock' : 'Out of stock' }}
+                        @if($product->stock <= 0)
+                            Out of stock
+                        @elseif($product->stock <= 5)
+                            Only {{ $product->stock }} left
+                        @else
+                            In stock ({{ $product->stock }} available)
+                        @endif
                     </div>
                     <div class="mt-2">
                         @include('partials.add-to-cart', ['product' => $product])

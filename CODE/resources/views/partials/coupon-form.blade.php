@@ -22,10 +22,21 @@
         @if ($summary->couponNotice)
             <div class="small mt-1 text-warning-emphasis">{{ $summary->couponNotice }}</div>
         @endif
+    @php
+    $welcome = \App\Models\Coupon::query()
+        ->where('code', config('booknest.welcome_coupon'))
+        ->where('is_active', true)
+        ->first();
+    @endphp
+    @if ($welcome && ! $summary->coupon && ! $welcome->hasBeenUsedBy(auth()->user()))
+        <div class="small mt-2 text-success">
+            <span aria-hidden="true">🎁</span> Your welcome voucher: <strong>{{ $welcome->code }}</strong>
+        </div>
+    @endif
     @else
         <div class="alert alert-light border py-2 mb-0 small">
-            Discount codes are for members.
-            <a href="{{ route('login') }}">Log in</a> or <a href="{{ route('register') }}">register</a> to use one.
+            <span aria-hidden="true">🎁</span> Register now to receive a welcome voucher.
+            <a href="{{ route('login') }}">Log in</a> or <a href="{{ route('register') }}">register</a>.
         </div>
     @endauth
 </div>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -90,7 +91,14 @@ class ProductController extends Controller
             'stock'        => ['required', 'integer', 'min:0'],
             'description'  => ['nullable', 'string'],
             'status'       => ['nullable', 'string', 'in:active,inactive'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $this->deleteStoredImage($product->image_url);
+            $validated['image_url'] = '/storage/' . $request->file('image')->store('products', 'public');
+        }
+        unset($validated['image']);
 
         $product->update($validated);
 

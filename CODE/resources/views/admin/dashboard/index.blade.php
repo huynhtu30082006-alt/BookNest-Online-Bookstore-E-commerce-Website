@@ -76,10 +76,10 @@
                 Sales Summary
             </span>
 
-            <a href="{{ route('admin.reports.revenue') }}"
-               class="btn btn-primary btn-sm">
-                View Revenue Report
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.reports.best-sellers') }}" class="btn btn-outline-primary btn-sm">Best Sellers</a>
+                <a href="{{ route('admin.reports.revenue') }}" class="btn btn-primary btn-sm">View Revenue Report</a>
+            </div>
         </div>
 
         <div class="card-body">

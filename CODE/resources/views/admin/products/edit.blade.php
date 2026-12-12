@@ -33,8 +33,8 @@
 
         <div class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
 
-            <form action="{{ route('admin.products.update', $product->id) }}"
-                  method="POST">
+            <form action="{{ route('admin.products.update', $product->id) }}" 
+                  method="POST" enctype="multipart/form-data">
 
                 @csrf
                 @method('PUT')
@@ -166,6 +166,16 @@
                     </p>
                 </div>
 
+                <div class="mb-4">
+                    <label class="block text-[#334155] text-sm font-bold mb-2" for="image">Cover Image</label>
+                    @if($product->image_url)
+                        <img src="{{ asset($product->image_url) }}" alt="Current cover of {{ $product->name }}"
+                            class="h-32 w-auto rounded border mb-2">
+                    @endif
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-[#334155]"
+                        id="image" type="file" name="image" accept="image/jpg,image/jpeg,image/png,image/webp">
+                    <p class="text-xs text-[#64748B] mt-2">Leave empty to keep the current image. JPG, PNG or WEBP, max 2 MB.</p>
+                </div>
                 <!-- Description -->
                 <div class="mb-6">
                     <label class="block text-[#334155] text-sm font-bold mb-2" for="description">
