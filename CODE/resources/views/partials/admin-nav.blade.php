@@ -8,7 +8,8 @@
         'admin.orders.index'    => ['Orders', 'admin/orders*'],
         'admin.coupons.index'   => ['Coupons', 'admin/coupons*'],
         'admin.customers.index' => ['Customers', 'admin/customers*'],
-        'admin.reports.revenue' => ['Revenue Report', 'admin/reports*'],
+        'admin.reports.revenue'      => ['Revenue Report', 'admin/reports/revenue*'],
+        'admin.reports.best-sellers' => ['Best Sellers', 'admin/reports/best-sellers*'],
     ] as $route => [$label, $pattern])
 
         <a href="{{ route($route) }}"

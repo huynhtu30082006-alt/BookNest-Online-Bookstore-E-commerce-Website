@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\RevenueService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Carbon\CarbonPeriod;
 
 class RevenueController extends Controller
 {
@@ -67,14 +68,20 @@ class RevenueController extends Controller
         $summary = $this->revenueService->summarize($reports);
 
         // Prepare chart data
-        $chartLabels = $reports->map(function ($report) {
-            return Carbon::parse($report->report_date)
-                ->format('d/m/Y');
-        })->values()->toArray();
-
-        $chartData = $reports->map(function ($report) {
-            return (int) $report->revenue;
-        })->values()->toArray();
+        $byDate = $reports->keyBy(fn ($r) => Carbon::parse($r->report_date)->toDateString());
+        if (Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate)) <= 92) {
+            // Short range: one bar per day, empty days show 0
+            $chartLabels = [];
+            $chartData   = [];
+            foreach (CarbonPeriod::create($startDate, $endDate) as $day) {
+                $chartLabels[] = $day->format('d/m');
+                $chartData[]   = (int) ($byDate->get($day->toDateString())?->revenue ?? 0);
+            }
+        } else {
+            // Long range: only days that have sales, so the chart stays readable
+            $chartLabels = $reports->map(fn ($r) => Carbon::parse($r->report_date)->format('d/m/Y'))->values()->toArray();
+            $chartData   = $reports->map(fn ($r) => (int) $r->revenue)->values()->toArray();
+        }
 
         return view('admin.reports.index', compact(
             'startDate',

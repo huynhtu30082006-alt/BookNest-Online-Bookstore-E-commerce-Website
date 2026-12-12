@@ -49,7 +49,13 @@
                 <p class="product-author">Author: <strong>{{ $product->author }}</strong></p>
                 <div class="stock-status {{ $product->stock > 0 ? 'is-available' : 'is-sold-out' }}">
                     <span class="stock-status-dot" aria-hidden="true"></span>
-                    {{ $product->stock > 0 ? 'In stock' : 'Out of stock' }}
+                    @if($product->stock <= 0)
+                        Out of stock
+                    @elseif($product->stock <= 5)
+                        Only {{ $product->stock }} left
+                    @else
+                        In stock ({{ $product->stock }} available)
+                    @endif
                 </div>
 
                 <div class="product-price-box">

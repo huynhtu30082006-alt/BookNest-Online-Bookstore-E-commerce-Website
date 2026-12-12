@@ -6,6 +6,7 @@
 @php
     $steps = ['Pending', 'Confirmed', 'Shipping', 'Completed'];
     $currentIndex = array_search($order->status, $steps, true);
+    if ($order->status === 'Completed') { $currentIndex = count($steps); }
 @endphp
 
 @if ($confirmation)

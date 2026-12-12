@@ -17,7 +17,7 @@ use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\RevenueController;
-
+use App\Http\Controllers\Admin\BestSellerReportController;  
 use Illuminate\Support\Facades\Route;
 
 // Storefront
@@ -97,4 +97,7 @@ Route::prefix('admin')
         // Revenue Report - H3
         Route::get('/reports/revenue', [RevenueController::class, 'index'])
             ->name('reports.revenue');
+
+        Route::get('/reports/best-sellers', [BestSellerReportController::class, 'index'])
+            ->name('reports.best-sellers');
     });

@@ -894,3 +894,265 @@ a {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   }
 }
+
+.welcome-poster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    border-radius: 1rem;
+    color: #fff;
+    background: linear-gradient(120deg, var(--bn-navy), var(--bn-navy-dark));
+}
+.welcome-poster h2 { font-family: var(--bn-font-display); font-size: 1.5rem; margin: .25rem 0; }
+.welcome-poster p { margin: 0; opacity: .9; }
+.welcome-poster .eyebrow { color: #fff; }
+
+/* Loading feedback for AJAX actions (class is toggled by booknest.js → setLoading) */
+.is-loading:not(button):not(.btn) { opacity: .6; pointer-events: none; transition: opacity .15s; }
+
+button.is-loading::after,
+.btn.is-loading::after {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-left: .5em;
+    vertical-align: -.15em;
+    border: .15em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: bn-spin .7s linear infinite;
+}
+@keyframes bn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    button.is-loading::after, .btn.is-loading::after { animation-duration: 2s; }
+}
+
+/* =========================================================
+   ORDER STATUS TIMELINE (orders/show.blade.php)
+   Pending -> Confirmed -> Shipping -> Completed
+   ========================================================= */
+.status-timeline {
+    counter-reset: step;
+    display: flex;
+    margin: 1rem 0 .5rem;
+    padding: 0;
+}
+
+.status-step {
+    color: #7A7E7F;
+    counter-increment: step;
+    flex: 1;
+    font-size: .9rem;
+    padding-top: 2.6rem;
+    position: relative;
+    text-align: center;
+}
+
+/* circle */
+.status-step::before {
+    align-items: center;
+    background: #FFFFFF;
+    border: 2px solid #D1D5DB;
+    border-radius: 50%;
+    color: #7A7E7F;
+    content: counter(step);
+    display: flex;
+    font-weight: 700;
+    height: 2rem;
+    justify-content: center;
+    left: 50%;
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    width: 2rem;
+    z-index: 1;
+}
+
+/* connector line from previous step to this one */
+.status-step::after {
+    background: #E5E7EB;
+    content: "";
+    height: 4px;
+    left: -50%;
+    position: absolute;
+    top: calc(1rem - 2px);
+    width: 100%;
+    z-index: 0;
+}
+
+.status-step:first-child::after {
+    display: none;
+}
+
+/* finished steps */
+.status-step.done {
+    color: #3B8F62;
+}
+
+.status-step.done::before {
+    background: #3B8F62;
+    border-color: #3B8F62;
+    color: #FFFFFF;
+    content: "✓";
+}
+
+.status-step.done::after,
+.status-step.current::after {
+    background: #3B8F62;
+}
+
+/* current step */
+.status-step.current {
+    color: #222222;
+    font-weight: 700;
+}
+
+.status-step.current::before {
+    background: #C92127;
+    border-color: #C92127;
+    box-shadow: 0 0 0 4px rgb(201 33 39 / 18%);
+    color: #FFFFFF;
+}
+
+@media (max-width: 575.98px) {
+    .status-step {
+        font-size: .75rem;
+    }
+}
+
+/* =========================================================
+   PRODUCT DETAIL PAGE (shop/show.blade.php)
+   ========================================================= */
+.product-detail-cover {
+    align-items: center;
+    aspect-ratio: 3 / 4;
+    background: #F5F5F5;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    max-width: 380px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.product-detail-cover img {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    width: 100%;
+}
+
+.product-detail-cover .book-cover-placeholder {
+    width: 100%;
+}
+
+.product-actions {
+    display: flex;
+    gap: .75rem;
+    margin: 0 auto;
+    max-width: 380px;
+}
+
+.product-actions .btn {
+    flex: 1;
+}
+
+.product-detail-info h1 {
+    font-family: var(--bn-font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: .25rem 0 .5rem;
+}
+
+.product-author {
+    color: #666666;
+    margin-bottom: .5rem;
+}
+
+.product-detail-info .stock-status {
+    font-size: .9rem;
+}
+
+.product-price-box {
+    background: #FAFAFA;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    margin: 1rem 0;
+    padding: 1rem;
+}
+
+.product-price-box .price-caption {
+    font-size: .85rem;
+}
+
+.product-price-box .member-price-line strong {
+    color: #C92127;
+    font-size: 1.6rem;
+}
+
+.product-price-box .discount-badge {
+    font-size: .8rem;
+    padding: .3rem .45rem;
+}
+
+.product-price-box .guest-price-line,
+.product-price-box .guest-price-line strong {
+    font-size: .9rem;
+}
+
+.quantity-picker {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.quantity-stepper {
+    align-items: center;
+    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+    display: inline-flex;
+    overflow: hidden;
+}
+
+.quantity-stepper button {
+    background: #FFFFFF;
+    border: 0;
+    cursor: pointer;
+    font-size: 1.1rem;
+    height: 36px;
+    width: 36px;
+}
+
+.quantity-stepper button:hover {
+    background: #F0F0F0;
+}
+
+.quantity-stepper [data-quantity-display] {
+    min-width: 44px;
+    text-align: center;
+}
+
+.product-description {
+    border-top: 1px solid #E5E7EB;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+}
+
+.product-description h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: .75rem;
+}
+
+.product-description-text {
+    color: #444444;
+    line-height: 1.7;
+}
