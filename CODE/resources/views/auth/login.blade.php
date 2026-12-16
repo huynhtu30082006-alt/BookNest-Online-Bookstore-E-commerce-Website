@@ -15,15 +15,6 @@
                         <div class="input-group auth-input-group">
                             <input type="email" id="email" name="email" value="{{ old('email') }}"
                                    class="form-control @error('email') is-invalid @enderror" required autofocus autocomplete="email">
-                            @error('email')
-                                <span class="input-group-text auth-validation-icon" aria-hidden="true">
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                        <circle cx="8" cy="8" r="6"></circle>
-                                        <path d="M8 4.5v4"></path>
-                                        <circle cx="8" cy="11" r=".5" fill="currentColor"></circle>
-                                    </svg>
-                                </span>
-                            @enderror
                         </div>
                         @error('email') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
@@ -32,15 +23,6 @@
                         <div class="input-group auth-input-group">
                             <input type="password" id="password" name="password"
                                    class="form-control @error('password') is-invalid @enderror" required autocomplete="current-password">
-                            @error('password')
-                                <span class="input-group-text auth-validation-icon" aria-hidden="true">
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                        <circle cx="8" cy="8" r="6"></circle>
-                                        <path d="M8 4.5v4"></path>
-                                        <circle cx="8" cy="11" r=".5" fill="currentColor"></circle>
-                                    </svg>
-                                </span>
-                            @enderror
                             <button type="button" class="btn btn-outline-secondary auth-password-toggle"
                                     data-password-toggle="password" aria-label="Show password" aria-pressed="false">
                                 <svg class="password-toggle-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
