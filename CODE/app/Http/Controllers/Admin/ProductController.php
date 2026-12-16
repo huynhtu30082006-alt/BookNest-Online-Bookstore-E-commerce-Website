@@ -22,7 +22,7 @@ class ProductController extends Controller
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
-        $products = $query->paginate(10)->withQueryString();
+        $products = $query->orderBy('id')->paginate(10)->withQueryString();
 
         return view('admin.products.index', compact('products'));
     }

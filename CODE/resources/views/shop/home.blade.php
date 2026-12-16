@@ -206,7 +206,7 @@
 @if ($products->total() > 0)
     <div class="book-pagination mt-4 mt-lg-5">
         <p class="book-pagination-count small text-muted">
-            Showing {{ $products->firstItem() }}–{{ $products->lastItem() }} of {{ $products->total() }} books
+            Showing {{ $products->count() }}/{{ $products->total() }} books
         </p>
         {{ $products->links('pagination::bootstrap-5') }}
     </div>

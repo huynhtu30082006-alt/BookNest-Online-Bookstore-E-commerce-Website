@@ -43,7 +43,6 @@
                                     <form method="POST" action="{{ route('cart.update', $p) }}" data-qty-form class="d-flex gap-2">
                                         @csrf @method('PATCH')
                                         <input type="number" name="quantity" value="{{ $line['quantity'] }}" min="1"
-                                               max="{{ min($p->stock, config('booknest.max_quantity_per_item')) }}"
                                                class="form-control form-control-sm qty-input" aria-label="Quantity of {{ $p->name }}">
                                         <button type="submit" class="btn btn-sm btn-outline-bn" data-qty-submit>Update</button>
                                     </form>

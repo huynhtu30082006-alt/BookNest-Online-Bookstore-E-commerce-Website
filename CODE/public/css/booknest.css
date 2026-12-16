@@ -19,13 +19,18 @@
     --bs-card-border-color: var(--bn-border);
 }
 
-html,
-body {
-    background: #F0F0F0;
-    color: #222222;
-    font-family: var(--bn-font-body);
-    max-width: 100%;
-    overflow-x: hidden;
+html { overflow-x: hidden; scroll-padding-top: 6rem; }
+body { overflow-x: clip; }   /* thay cho hidden: không tạo scroll container */
+
+.store-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.summary-card {          /* ở dòng ~867: tránh bị header che */
+    position: sticky;
+    top: 6.5rem;         /* trước đây là 1rem */
 }
 
 a {
@@ -1155,4 +1160,26 @@ button.is-loading::after,
 .product-description-text {
     color: #444444;
     line-height: 1.7;
+}
+
+#toast-area {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1080;
+    width: min(92vw, 420px);
+    pointer-events: none;
+}
+#toast-area .alert {
+    pointer-events: auto;
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+}
+
+/* Ẩn dòng "Showing x to y of z results" mặc định, chỉ giữ dòng đếm tự viết */
+.book-pagination nav .flex-sm-fill > div:first-child {
+    display: none !important;
+}
+.book-pagination nav .flex-sm-fill {
+    justify-content: center !important;
 }
