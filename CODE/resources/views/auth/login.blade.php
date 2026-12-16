@@ -1,0 +1,53 @@
+@extends('layouts.app')
+
+@section('title', 'Log in')
+
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 text-bn mb-3">Log in</h1>
+                <form method="POST" action="{{ route('login') }}" novalidate>
+                    @csrf
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <div class="input-group auth-input-group">
+                            <input type="email" id="email" name="email" value="{{ old('email') }}"
+                                   class="form-control @error('email') is-invalid @enderror" required autofocus autocomplete="email">
+                        </div>
+                        @error('email') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group auth-input-group">
+                            <input type="password" id="password" name="password"
+                                   class="form-control @error('password') is-invalid @enderror" required autocomplete="current-password">
+                            <button type="button" class="btn btn-outline-secondary auth-password-toggle"
+                                    data-password-toggle="password" aria-label="Show password" aria-pressed="false">
+                                <svg class="password-toggle-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="password-toggle-hide d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m3 3 18 18"></path>
+                                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+                                    <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.7 15.7 0 0 1-3.1 3.9"></path>
+                                    <path d="M6.6 6.6C3.6 8.5 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 3-.4"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        @error('password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+                    <button type="submit" class="btn btn-bn w-100">Log in</button>
+                </form>
+                <p class="text-center small mt-3 mb-0">New to BookNest? <a href="{{ route('register') }}">Create an account</a> to get member prices.</p>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

@@ -1,0 +1,13 @@
+id,category_id,name,author,description,guest_price,member_price,stock,image_url,status,created_at,updated_at
+2,1,Mắt Biếc,Nguyễn Nhật Ánh,Mắt Biếc by Nguyễn Nhật Ánh.,98000,88000,35,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+3,1,Cho Tôi Xin Một Vé Đi Tuổi Thơ,Nguyễn Nhật Ánh,Cho Tôi Xin Một Vé Đi Tuổi Thơ by Nguyễn Nhật Ánh.,86000,77000,30,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+4,1,The Little Prince,Antoine de Saint-Exupéry,The Little Prince by Antoine de Saint-Exupéry.,110000,99000,25,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+5,2,Atomic Habits,James Clear,Atomic Habits by James Clear.,189000,169000,50,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+6,2,Đắc Nhân Tâm,Dale Carnegie,Đắc Nhân Tâm by Dale Carnegie.,98000,88000,60,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+7,2,Deep Work,Cal Newport,Deep Work by Cal Newport.,175000,158000,18,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+8,3,Clean Code,Robert C. Martin,Clean Code by Robert C. Martin.,320000,288000,15,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+9,3,Introduction to Algorithms,Thomas H. Cormen,Introduction to Algorithms by Thomas H. Cormen.,650000,585000,8,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+12,4,Minna no Nihongo – Sơ cấp 1,Nhiều tác giả,Minna no Nihongo – Sơ cấp 1 by Nhiều tác giả.,145000,130000,0,,active,2026-12-08 11:30:25,2026-12-08 11:30:25
+10,3,Laravel: Up & Running,Matt Stauffer,Laravel: Up & Running by Matt Stauffer.,410000,369000,11,,active,2026-12-08 11:30:25,2026-12-08 11:47:50
+1,1,Dế Mèn Phiêu Lưu Ký,Tô Hoài,Dế Mèn Phiêu Lưu Ký by Tô Hoài.,62000,55000,38,,active,2026-12-08 11:30:25,2026-12-08 11:49:30
+11,4,English Grammar in Use,Raymond Murphy,English Grammar in Use by Raymond Murphy.,215000,193000,44,,active,2026-12-08 11:30:25,2026-12-08 11:52:00

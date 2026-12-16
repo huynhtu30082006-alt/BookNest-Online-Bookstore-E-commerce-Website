@@ -1,0 +1,4 @@
+id,user_id,coupon_id,guest_name,guest_email,guest_phone,guest_address,subtotal,discount,delivery_fee,status,payment_method,payment_status,created_at,updated_at
+3,1,,Lan Nguyen,lan@example.com,+84901234567,"12 Nguyen Van Bao, Go Vap District, Ho Chi Minh City",110000,0,30000,Completed,cod,Paid,2026-12-08 11:49:30,2026-12-08 11:51:39
+1,1,,Lan Nguyen,lan@example.com,+84901234567,"12 Nguyen Van Bao, Go Vap District, Ho Chi Minh City",193000,0,30000,Cancelled,card,Refunded,2026-12-08 11:47:24,2026-12-08 11:52:00
+2,1,,Lan Nguyen,lan@example.com,+84901234567,"12 Nguyen Van Bao, Go Vap District, Ho Chi Minh City",562000,0,30000,Shipping,cod,Unpaid,2026-12-08 11:47:50,2026-12-08 11:52:09
